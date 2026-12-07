@@ -1,0 +1,9 @@
+{
+  "appId": "com.dgroove.control",
+  "appName": "D-GROOVE Control",
+  "webDir": "www",
+  "server": {
+    "cleartext": true,
+    "androidScheme": "http"
+  }
+}

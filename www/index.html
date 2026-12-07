@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D-GROOVE Control Launcher</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0b0f19;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: #131a2a;
+      border: 1px solid #263147;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    }
+    h1 { font-size: 1.25rem; margin: 0 0 6px; color: #38bdf8; }
+    p { font-size: 0.88rem; color: #94a3b8; margin: 0 0 18px; line-height: 1.4; }
+    label { display: block; font-size: 0.8rem; margin-bottom: 6px; color: #cbd5e1; }
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #fff;
+      font-size: 1rem;
+      box-sizing: border-box;
+      margin-bottom: 14px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #0284c7;
+      color: #fff;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button:active { background: #0369a1; }
+    .status { margin-top: 12px; font-size: 0.82rem; color: #f87171; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>D-GROOVE LIVE PRO MAX</h1>
+    <p>Masukkan alamat IP lokal PC tempat <b>server.py</b> berjalan (pastikan HP & PC terhubung di Wi-Fi yang sama).</p>
+    <label for="host">Alamat Server PC (IP:Port)</label>
+    <input id="host" type="text" placeholder="Contoh: 192.168.1.10:8765" />
+    <button id="connectBtn">Hubungkan ke Control Panel</button>
+    <div id="status" class="status"></div>
+  </div>
+
+  <script>
+    const input = document.getElementById("host");
+    const status = document.getElementById("status");
+    const saved = localStorage.getItem("dg_server_host");
+    if (saved) input.value = saved;
+
+    async function connect(hostVal) {
+      let clean = hostVal.trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+      if (!clean) {
+        status.textContent = "Masukkan IP dan port server terlebih dahulu.";
+        return;
+      }
+      if (!clean.includes(":")) clean += ":8765";
+      status.style.color = "#38bdf8";
+      status.textContent = "Memeriksa koneksi ke " + clean + "...";
+      try {
+        const res = await fetch("http://" + clean + "/api/health");
+        const data = await res.json();
+        if (data && data.ok) {
+          localStorage.setItem("dg_server_host", clean);
+          window.location.href = "http://" + clean + "/control.html";
+        } else {
+          throw new Error("Respon server tidak valid");
+        }
+      } catch (err) {
+        status.style.color = "#f87171";
+        status.textContent = "Gagal terhubung ke " + clean + ". Pastikan server.py menggunakan 0.0.0.0 dan firewall mengizinkan port 8765.";
+      }
+    }
+
+    document.getElementById("connectBtn").onclick = () => connect(input.value);
+  </script>
+</body>
+</html>
